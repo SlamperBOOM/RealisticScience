@@ -5,7 +5,7 @@
       <Avc>{
   "NAME": "RealisticScience",
   "VERSION": { "MAJOR": $([System.Version]::Parse('$(Version)').Major), "MINOR": $([System.Version]::Parse('$(Version)').Minor), "PATCH": $([System.Version]::Parse('$(Version)').Build), "BUILD": 0 },
-  "KSP_VERSION": { "MAJOR": $([System.Version]::Parse('$(KspVersion)').Major), "MINOR": $([System.Version]::Parse('$(KspVersion)').Minor), "PATCH": $([System.Version]::Parse('$(KspVersion)').Build) }
+  "KSP_VERSION_MIN": { "MAJOR": $([System.Version]::Parse('$(KspVersionMin)').Major), "MINOR": $([System.Version]::Parse('$(KspVersionMin)').Minor), "PATCH": $([System.Version]::Parse('$(KspVersionMin)').Build) }
 }</Avc>
     </PropertyGroup>
     <WriteLinesToFile File="$(ModDir)/RealisticScience.version" Lines="$(Avc)" Overwrite="true" WriteOnlyWhenDifferent="true" />

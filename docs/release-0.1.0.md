@@ -2,7 +2,7 @@
 
 RealisticScience brings Kerbalism-style science to KSP without requiring Kerbalism. Start an experiment, collect data while you have power and transmit it when a link becomes available. Another mission can finish a survey you started.
 
-**Target version:** KSP 1.12.5. Back up your saves before installing. Full gameplay testing is still in progress, and compatibility with existing careers is unverified.
+**KSP 1.12+** (minimum 1.12.0). The author tested the mod in game. Individual patch versions have not all been verified. Back up your saves before installing.
 
 ### What's included
 

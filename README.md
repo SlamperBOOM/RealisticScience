@@ -14,7 +14,7 @@ That's why I built RealisticScience as a standalone mod. It uses BRP to handle r
 
 ## Installation
 
-This is a development build. Full in-game testing is still pending. Back up your save before trying it.
+**KSP 1.12+** (minimum 1.12.0). Back up your save before installing.
 
 1. Install [ModuleManager](https://github.com/sarbian/ModuleManager) to apply the part patches.
 2. Install [BackgroundResourceProcessing](https://github.com/Phantomical/BackgroundResourceProcessing) (BRP) for experiments on unloaded vessels. Without it, those experiments pause when you switch away and the vessel unloads.
