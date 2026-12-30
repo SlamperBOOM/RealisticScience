@@ -1,0 +1,13 @@
+#!/bin/sh
+[ "$1" = committed ] || exit 0
+while read -r old new ref; do
+    case "$ref" in refs/tags/v*) ;; *) continue ;; esac
+    case "$old" in *[!0]*) continue ;; esac
+    tag=${ref#refs/tags/}
+    printf '%s\n' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || continue
+    root=$(git rev-parse --show-toplevel) || continue
+    [ "$(git rev-parse "$new^{commit}")" = "$(git rev-parse HEAD)" ] || continue
+    powershell.exe -NoProfile -NonInteractive -File "$root/tools/package-tag.ps1" "$tag" </dev/null ||
+        echo "ZIP build failed. Tag $tag already exists. Retry with tools/package-tag.ps1 $tag" >&2
+done
+exit 0

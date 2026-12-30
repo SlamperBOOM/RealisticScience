@@ -48,6 +48,20 @@ This builds both plugins in `GameData/RealisticScience/Plugins`, generates KSP-A
 3. Build the archive and test it in a separate KSP installation.
 4. Commit the release changes, tag the commit as `v<version>` and attach the ZIP to the corresponding GitHub release.
 
+### Automatic ZIP builds on Windows
+
+This optional Git hook uses the local KSP and BRP installation. In a trusted clone with the default Git hooks directory, install it once if the destination is free.
+
+```powershell
+if (!(Test-Path .git/hooks/reference-transaction)) {
+    Copy-Item tools/hooks/reference-transaction .git/hooks/
+}
+```
+
+Creating a new tag such as `git tag -a v0.1.0 -m "Release 0.1.0"` on HEAD triggers a build from the tagged files. The tag must match the committed version. A matching tag fetched at HEAD can also trigger a build. The ZIP in `dist/` replaces any existing archive for that version. Nothing is uploaded.
+
+The tag remains if packaging fails. After fixing local build dependencies, retry with `.\tools\package-tag.ps1 v0.1.0`. Verify the success message before uploading.
+
 ## License
 
 RealisticScience is distributed under the [MIT License](LICENSE). The Kerbalism material credited above comes from a project distributed under [The Unlicense](https://github.com/Kerbalism/Kerbalism/blob/master/LICENSE).
