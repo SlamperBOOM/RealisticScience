@@ -1,0 +1,22 @@
+<Project DefaultTargets="Package">
+  <Import Project="Directory.Build.props" />
+  <ItemGroup>
+    <Plugins Include="src/RealisticScience/RealisticScience.csproj;src/RealisticScience.Brp/RealisticScience.Brp.csproj" />
+  </ItemGroup>
+  <Target Name="Package">
+    <MSBuild Projects="@(Plugins)" Targets="Restore" Properties="Configuration=Release;IsRestoring=true" />
+    <MSBuild Projects="@(Plugins)"
+             Targets="Build" Properties="Configuration=Release" />
+    <PropertyGroup>
+      <Mod>GameData/RealisticScience</Mod>
+      <Stage>obj/package/$([System.Guid]::NewGuid())</Stage>
+    </PropertyGroup>
+    <ItemGroup>
+      <Files Include="$(Mod)/*.cfg;$(Mod)/LICENSE;$(Mod)/RealisticScience.version;$(Mod)/Plugins/RealisticScience.dll;$(Mod)/Plugins/RealisticScienceBRP.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Files)" DestinationFiles="@(Files->'$(Stage)/%(Identity)')" />
+    <MakeDir Directories="dist" />
+    <ZipDirectory SourceDirectory="$(Stage)" DestinationFile="dist/RealisticScience-$(Version).zip" Overwrite="true" />
+    <RemoveDir Directories="$(Stage)" />
+  </Target>
+</Project>

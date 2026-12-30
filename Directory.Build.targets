@@ -1,0 +1,14 @@
+<Project>
+  <Target Name="WriteModMetadata" AfterTargets="Build" Condition="'$(AssemblyName)' == 'RealisticScience'">
+    <PropertyGroup>
+      <ModDir>$(MSBuildThisFileDirectory)GameData/RealisticScience</ModDir>
+      <Avc>{
+  "NAME": "RealisticScience",
+  "VERSION": { "MAJOR": $([System.Version]::Parse('$(Version)').Major), "MINOR": $([System.Version]::Parse('$(Version)').Minor), "PATCH": $([System.Version]::Parse('$(Version)').Build), "BUILD": 0 },
+  "KSP_VERSION": { "MAJOR": $([System.Version]::Parse('$(KspVersion)').Major), "MINOR": $([System.Version]::Parse('$(KspVersion)').Minor), "PATCH": $([System.Version]::Parse('$(KspVersion)').Build) }
+}</Avc>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(ModDir)/RealisticScience.version" Lines="$(Avc)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)LICENSE" DestinationFolder="$(ModDir)" />
+  </Target>
+</Project>

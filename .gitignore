@@ -7,3 +7,5 @@ __pycache__/
 *.suo
 /dist/
 /build.ps1
+/GameData/RealisticScience/RealisticScience.version
+/GameData/RealisticScience/LICENSE

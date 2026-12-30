@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Authors>SlamperBOOM</Authors>
+    <Product>RealisticScience</Product>
+    <Copyright>Copyright (c) 2026 SlamperBOOM</Copyright>
+    <KspVersion>1.12.5</KspVersion>
+  </PropertyGroup>
+</Project>

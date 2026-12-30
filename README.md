@@ -33,12 +33,21 @@ See [Settings.cfg](GameData/RealisticScience/Settings.cfg) for tuning options.
 
 Building both plugins requires the .NET SDK and a local KSP installation with BackgroundResourceProcessing installed. BRP is optional when playing.
 
-From the repository root, run these commands in PowerShell with your KSP path.
+Run the following command from the repository root in PowerShell, adjusting the game path.
 
 ```powershell
-$KSPDir = "E:\Games\Kerbal Space Program"
-dotnet build .\src\RealisticScience -c Release "-p:KSPDir=$KSPDir"
-dotnet build .\src\RealisticScience.Brp -c Release "-p:KSPDir=$KSPDir"
+dotnet msbuild Release.proj "-p:KSPDir=E:\Games\Kerbal Space Program"
 ```
 
-Both plugins are written to `GameData/RealisticScience/Plugins`.
+This builds both plugins in `GameData/RealisticScience/Plugins`, generates KSP-AVC metadata and creates `dist/RealisticScience-<version>.zip`. It leaves the game installation unchanged.
+
+## Preparing a release
+
+1. Set the three-part numeric version in [Directory.Build.props](Directory.Build.props). Update `KspVersion` only when changing the target game version.
+2. Move the unreleased entries in [CHANGELOG.md](CHANGELOG.md) under a dated version heading. Include any save compatibility warnings.
+3. Build the archive and test it in a separate KSP installation.
+4. Commit the release changes, tag the commit as `v<version>` and attach the ZIP to the corresponding GitHub release.
+
+## License
+
+RealisticScience is distributed under the [MIT License](LICENSE). The Kerbalism material credited above comes from a project distributed under [The Unlicense](https://github.com/Kerbalism/Kerbalism/blob/master/LICENSE).
