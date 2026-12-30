@@ -46,7 +46,7 @@ This builds both plugins in `GameData/RealisticScience/Plugins`, generates KSP-A
 1. Set the three-part numeric version in [Directory.Build.props](Directory.Build.props). Update `KspVersion` only when changing the target game version.
 2. Move the unreleased entries in [CHANGELOG.md](CHANGELOG.md) under a dated version heading. Include any save compatibility warnings.
 3. Build the archive and test it in a separate KSP installation.
-4. Commit the release changes, tag the commit as `v<version>` and attach the ZIP to the corresponding GitHub release.
+4. Commit the release changes, tag the commit as `v<version>` and verify the tagged ZIP and attach it to the corresponding GitHub release. Use the [release notes template](docs/release-template.md) for the description.
 
 ### Automatic ZIP builds on Windows
 
