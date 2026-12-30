@@ -1,14 +1,16 @@
 # RealisticScience
 
-RealisticScience brings long-running experiments to **Kerbal Space Program 1.12**.
-Start a survey over a biome, collect data while you have power, and transmit it when you regain contact with home. If you leave the biome early, another mission can finish the survey. Progress counts toward the stock R&D archive.
+My goal with RealisticScience is to make science in **Kerbal Space Program** work as much like [Kerbalism](https://github.com/Kerbalism/Kerbalism)'s science system as possible, without requiring Kerbalism itself.
 
-## Inspired by Kerbalism
+Experiments take time. A probe needs power to keep collecting data, space to store it and a connection home to transmit it. If you leave a biome before a survey is complete, another mission can pick up where you left off. The science you earn counts toward the stock R&D archive.
 
-**The science system in [Kerbalism](https://github.com/Kerbalism/Kerbalism) inspired this mod.**
-We wanted the same mission planning decisions around experiment time, storage and communications in a standalone science mod. Kerbalism itself is not required.
+## Why I built RealisticScience
 
-Thank you to the Kerbalism team for the experiment definitions and groups adapted in [ScienceDefs.cfg](GameData/RealisticScience/ScienceDefs.cfg) and [Groups.cfg](GameData/RealisticScience/Groups.cfg). Instrument settings and drive capacities also draw on Kerbalism's configs.
+Kerbalism lets you choose which systems to use through configuration files. [KerbalismScienceOnly](https://github.com/Kerbalism/KerbalismScienceOnly) keeps just the science system, which was exactly what I wanted. Its [last release](https://github.com/Kerbalism/KerbalismScienceOnly/releases/latest) was in April 2022, and I found the configuration too outdated for my setup.
+
+I also wanted to keep using [BackgroundResourceProcessing](https://github.com/Phantomical/BackgroundResourceProcessing) (BRP). Both Kerbalism and BRP simulate resource use on unloaded vessels. When I ran them together, background processing was unreliable in my game.
+
+That's why I built RealisticScience as a standalone mod. It uses BRP to handle resource consumption for experiments on unloaded vessels. Without BRP, you can still run experiments on loaded vessels.
 
 ## Installation
 
@@ -41,27 +43,6 @@ dotnet msbuild Release.proj "-p:KSPDir=E:\Games\Kerbal Space Program"
 
 This builds both plugins in `GameData/RealisticScience/Plugins`, generates KSP-AVC metadata and creates `dist/RealisticScience-<version>.zip`. It leaves the game installation unchanged.
 
-## Preparing a release
-
-1. Set the three-part numeric version in [Directory.Build.props](Directory.Build.props). Update `KspVersion` only when changing the target game version.
-2. Move the unreleased entries in [CHANGELOG.md](CHANGELOG.md) under a dated version heading. Include any save compatibility warnings.
-3. Build the archive and test it in a separate KSP installation.
-4. Commit the release changes, tag the commit as `v<version>` and verify the tagged ZIP and attach it to the corresponding GitHub release. Use the [release notes template](docs/release-template.md) for the description.
-
-### Automatic ZIP builds on Windows
-
-This optional Git hook uses the local KSP and BRP installation. In a trusted clone with the default Git hooks directory, install it once if the destination is free.
-
-```powershell
-if (!(Test-Path .git/hooks/reference-transaction)) {
-    Copy-Item tools/hooks/reference-transaction .git/hooks/
-}
-```
-
-Creating a new tag such as `git tag -a v0.1.0 -m "Release 0.1.0"` on HEAD triggers a build from the tagged files. The tag must match the committed version. A matching tag fetched at HEAD can also trigger a build. The ZIP in `dist/` replaces any existing archive for that version. Nothing is uploaded.
-
-The tag remains if packaging fails. After fixing local build dependencies, retry with `.\tools\package-tag.ps1 v0.1.0`. Verify the success message before uploading.
-
 ## License
 
-RealisticScience is distributed under the [MIT License](LICENSE). The Kerbalism material credited above comes from a project distributed under [The Unlicense](https://github.com/Kerbalism/Kerbalism/blob/master/LICENSE).
+RealisticScience is distributed under the [MIT License](LICENSE). Experiment definitions, groups, instrument settings and storage capacities were adapted from Kerbalism, which is distributed under [The Unlicense](https://github.com/Kerbalism/Kerbalism/blob/master/LICENSE).
