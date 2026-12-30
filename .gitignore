@@ -1,0 +1,9 @@
+obj/
+bin/
+GameData/RealisticScience/Plugins/
+__pycache__/
+.vs/
+*.user
+*.suo
+/dist/
+/build.ps1

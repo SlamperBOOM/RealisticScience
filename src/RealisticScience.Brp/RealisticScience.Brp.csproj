@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Adapters for BackgroundResourceProcessing. Kept apart from RealisticScience.dll so that one loads without BRP:
+       KSP skips this assembly when its KSPAssemblyDependency is missing. -->
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <AssemblyName>RealisticScienceBRP</AssemblyName>
+    <RootNamespace>RealisticScience.Brp</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <KSPDir Condition="'$(KSPDir)' == ''">E:\Games\Kerbal Space Program</KSPDir>
+    <OutputPath>..\..\GameData\RealisticScience\Plugins\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(KSPDir)\KSP_x64_Data\Managed\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(KSPDir)\KSP_x64_Data\Managed\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(KSPDir)\KSP_x64_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BackgroundResourceProcessing">
+      <HintPath>$(KSPDir)\GameData\BackgroundResourceProcessing\Plugins\BackgroundResourceProcessing.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BackgroundResourceProcessing.System.Memory">
+      <HintPath>$(KSPDir)\GameData\BackgroundResourceProcessing\Plugins\BackgroundResourceProcessing.System.Memory.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
