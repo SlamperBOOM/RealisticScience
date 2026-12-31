@@ -77,7 +77,7 @@ namespace RealisticScience
 				}
 				if (stored == 0) return true;
 
-				RealisticExperiment.Msg($"{stored} result(s) saved to the storage of {v.vesselName}");
+				RealisticExperiment.Msg((Loc.Ru ? $"Результаты ({stored}) сохранены на борту: {v.vesselName}" : $"{stored} result(s) saved to the storage of {v.vesselName}"));
 				list.Clear();
 				list.AddRange(rest);
 				return rest.Count > 0; // what could not be stored is transmitted the stock way
@@ -103,7 +103,7 @@ namespace RealisticScience
 				if (!__instance.rerunnable) Call(__instance, "SetInoperable");
 				Call(__instance, "endExperiment", d);
 				if (__instance.useCooldown) __instance.cooldownToGo = __instance.cooldownTimer;
-				RealisticExperiment.Msg($"{d.title}: saved to the storage of {v.vesselName}");
+				RealisticExperiment.Msg((Loc.Ru ? $"{d.title}: сохранено на борту — {v.vesselName}" : $"{d.title}: saved to the storage of {v.vesselName}"));
 				return false;
 			}
 			catch (Exception e)

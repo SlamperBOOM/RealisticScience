@@ -15,7 +15,7 @@ namespace RealisticScience
 
 		[KSPField] public string configureId = string.Empty;
 		[KSPField] public int slots = 1;
-		[KSPField] public string title = "Experiments";
+		[KSPField] public string title = Loc.T("Experiments");
 
 		[KSPField(isPersistant = true)] public string slot0 = None;
 		[KSPField(isPersistant = true)] public string slot1 = None;
@@ -50,10 +50,10 @@ namespace RealisticScience
 				ScienceExperiment def = ResearchAndDevelopment.GetExperiment(id);
 				names.Add(def != null ? def.experimentTitle : id);
 			}
-			return names.Count == 0 ? "none" : string.Join(", ", names);
+			return names.Count == 0 ? Loc.T("none") : string.Join(", ", names);
 		}
 
-		public override string GetInfo() => $"{title}: {slots} slot(s), {Candidates.Count} available";
+		public override string GetInfo() => (Loc.Ru ? $"{title}: слотов — {slots}, доступно — {Candidates.Count}" : $"{title}: {slots} slot(s), {Candidates.Count} available");
 
 		public override void OnStart(StartState state)
 		{
@@ -61,7 +61,7 @@ namespace RealisticScience
 			if (!Candidates.Any(e => e.experimentID == slot1)) slot1 = None;
 		}
 
-		[KSPEvent(guiActiveEditor = true, guiActive = true, guiActiveUncommand = true, guiName = "Experiments", active = true)]
+		[KSPEvent(guiActiveEditor = true, guiActive = true, guiActiveUncommand = true, guiName = "#RealisticScience_Experiments", active = true)]
 		public void OpenChooser() => ChooserPopup.Open(this);
 
 		public void Update()

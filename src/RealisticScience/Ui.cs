@@ -6,7 +6,7 @@ namespace RealisticScience
 	static class Ui
 	{
 		static Texture2D white;
-		static GUIStyle clip, wrap, grey, bold, title;
+		static GUIStyle clip, wrap, grey, bold, title, experimentStats;
 
 		public static Texture2D White
 		{
@@ -39,6 +39,12 @@ namespace RealisticScience
 			s.fontSize = 11;
 			s.wordWrap = true;
 			s.clipping = TextClipping.Overflow;
+		}));
+		public static GUIStyle ExperimentStats => experimentStats ?? (experimentStats = Make(s =>
+		{
+			s.alignment = TextAnchor.UpperRight;
+			s.wordWrap = true;
+			s.fontSize = 13;
 		}));
 		public static GUIStyle Bold => bold ?? (bold = Make(s => s.fontStyle = FontStyle.Bold));
 		public static GUIStyle Title => title ?? (title = Make(s =>
@@ -84,15 +90,55 @@ namespace RealisticScience
 			GUI.color = Color.white;
 		}
 
-		/// <summary>section heading line</summary>
-		public static void Section(string text)
+		static GUIStyle listItem, sectionTitle;
+		static Texture2D itemBackground;
+
+		// A sliced texture keeps the bottom rule one pixel high even on tall, wrapped rows.
+		public static GUIStyle ListItem
 		{
-			GUILayout.Space(4);
-			GUILayout.Label(text, Title);
-			Rect r = GUILayoutUtility.GetRect(0, 1, GUILayout.ExpandWidth(true));
-			GUI.color = new Color(0.72f, 0.95f, 0.2f, 0.5f);
+			get
+			{
+				if (itemBackground == null)
+				{
+					itemBackground = new Texture2D(1, 3, TextureFormat.RGBA32, false);
+					itemBackground.filterMode = FilterMode.Point;
+					itemBackground.wrapMode = TextureWrapMode.Clamp;
+					itemBackground.SetPixel(0, 0, new Color(0.52f, 0.60f, 0.67f, 0.85f));
+					itemBackground.SetPixel(0, 1, new Color(0.11f, 0.12f, 0.15f, 0.82f));
+					itemBackground.SetPixel(0, 2, new Color(0.11f, 0.12f, 0.15f, 0.82f));
+					itemBackground.Apply();
+					listItem = new GUIStyle {
+						border = new RectOffset(0, 0, 0, 1),
+						padding = new RectOffset(4, 4, 4, 6),
+						margin = new RectOffset(0, 0, 3, 3),
+						stretchWidth = true
+					};
+					listItem.normal.background = itemBackground;
+				}
+				return listItem;
+			}
+		}
+
+		public static void Section(string text, bool celestialBody = false)
+		{
+			if (sectionTitle == null)
+			{
+				sectionTitle = new GUIStyle(Wrap) {
+					fontSize = 16, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft,
+					padding = new RectOffset(12, 6, 6, 6), margin = new RectOffset()
+				};
+			}
+			GUILayout.Space(celestialBody ? 9 : 6);
+			var content = new GUIContent("<color=#f2f7ff>" + text + "</color>");
+			Rect r = GUILayoutUtility.GetRect(content, sectionTitle, GUILayout.ExpandWidth(true));
+			if (Event.current.type != EventType.Repaint) return;
+			Color previous = GUI.color;
+			GUI.color = celestialBody ? new Color(0.12f, 0.23f, 0.33f, 0.98f) : new Color(0.17f, 0.20f, 0.24f, 0.98f);
 			GUI.DrawTexture(r, White);
-			GUI.color = Color.white;
+			GUI.color = celestialBody ? new Color(0.42f, 0.79f, 1f) : new Color(0.72f, 0.95f, 0.2f);
+			GUI.DrawTexture(new Rect(r.x, r.y, 4, r.height), White);
+			GUI.color = previous;
+			GUI.Label(r, content, sectionTitle);
 		}
 	}
 }

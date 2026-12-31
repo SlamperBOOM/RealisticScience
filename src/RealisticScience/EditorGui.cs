@@ -56,10 +56,18 @@ namespace RealisticScience
 			if (button != null) button.SetFalse(false);
 		}
 
+		static void Metric(string title, string value)
+		{
+			GUILayout.BeginVertical(GUILayout.Width(145));
+			GUILayout.Label(title, Ui.Wrap);
+			GUILayout.Label("<b><color=#b4db78>" + value + "</color></b>", Ui.Wrap);
+			GUILayout.EndVertical();
+		}
+
 		void Draw(int id)
 		{
 			GUILayout.BeginHorizontal();
-			GUILayout.Label("RealisticScience  <color=#c0c0c0>ship science</color>", Ui.Title);
+			GUILayout.Label(Loc.T("RealisticScience  <color=#c0c0c0>ship science</color>"), Ui.Title);
 			GUILayout.FlexibleSpace();
 			if (GUILayout.Button("x", GUILayout.Width(24))) Close();
 			GUILayout.EndHorizontal();
@@ -74,52 +82,57 @@ namespace RealisticScience
 			double mass = experiments.Where(e => e.configureId.Length > 0).Sum(e => e.setupMass);
 			double cost = experiments.Where(e => e.configureId.Length > 0).Sum(e => e.setupCost);
 
-			Ui.Section("Summary");
-			GUILayout.Label(
-				experiments.Count + " experiments installed (" + experiments.Select(e => e.experimentID).Distinct().Count() + " kinds), "
-				+ labs.Count + " laboratories", Ui.Wrap);
-			GUILayout.Label(
-				"Storage: " + (drives.Any(d => d.Unlimited) ? "unlimited" : Fmt.Size(drives.Sum(d => d.Capacity)))
-				+ ", " + drives.Where(d => d.SlotCapacity != int.MaxValue).Sum(d => d.SlotCapacity) + " sample slots"
-				+ "  <color=#9a9a9a>(with the technologies researched now)</color>", Ui.Wrap);
-			GUILayout.Label("Experiment setups: +" + (mass * 1000).ToString("F0") + " kg, +" + cost.ToString("F0") + " funds", Ui.Wrap);
+			GUILayout.BeginVertical(HighLogic.Skin.box);
+			GUILayout.BeginHorizontal();
+			Metric(Loc.T("Experiments"), experiments.Count + " (" + Loc.T("Types: ") + experiments.Select(e => e.experimentID).Distinct().Count() + ")");
+			Metric(Loc.T("Storage"), drives.Any(d => d.Unlimited) ? Loc.T("unlimited") : Fmt.Size(drives.Sum(d => d.Capacity)));
+			Metric(Loc.T("Sample slots"), drives.Any(d => d.SlotCapacity == int.MaxValue) ? Loc.T("unlimited") : drives.Sum(d => d.SlotCapacity).ToString());
+			Metric(Loc.T("Laboratories"), labs.Count.ToString());
+			GUILayout.EndHorizontal();
+			GUILayout.Label(Loc.T("Experiment setups: +") + (mass * 1000).ToString("F0") + Loc.T(" kg, +") + cost.ToString("F0") + Loc.T(" funds")
+				+ Loc.T("  <color=#9a9a9a>(with the technologies researched now)</color>"), Ui.Wrap);
+			GUILayout.EndVertical();
 
 			scroll = GUILayout.BeginScrollView(scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
 			if (parts.Count == 0)
-				GUILayout.Label("No science equipment on this ship yet.", Ui.Wrap);
+				GUILayout.Label(Loc.T("No science equipment on this ship yet."), Ui.Wrap);
 
 			foreach (Part p in parts)
 			{
-				GUILayout.BeginVertical(HighLogic.Skin.box);
-				GUILayout.Label("<b>" + p.partInfo.title + "</b>", Ui.Wrap);
+				GUILayout.Space(6);
+				GUILayout.Label("<b><color=#b4db78>" + p.partInfo.title + "</color></b>", Ui.Wrap);
 
 				foreach (RealisticConfigure c in p.Modules.OfType<RealisticConfigure>())
 				{
+					GUILayout.BeginVertical(HighLogic.Skin.box);
 					GUILayout.BeginHorizontal();
-					List<RealisticExperiment> chosen = c.Candidates.Where(e => c.IsSelected(e.experimentID)).ToList();
-					GUILayout.Label(c.title + ": " + (chosen.Count == 0 ? "<color=#ffb030>nothing chosen</color>" : string.Join(", ", chosen.Select(e => e.DisplayTitle))),
-						Ui.Wrap, GUILayout.ExpandWidth(true));
-					if (GUILayout.Button("Change...", GUILayout.Width(90))) ChooserPopup.Open(c);
+					var chosen = c.Candidates.Where(e => c.IsSelected(e.experimentID)).Select(e => e.DisplayTitle).ToList();
+					GUILayout.Label(c.title + "  " + chosen.Count + " / " + c.slots
+						+ (chosen.Count == 0 ? "  " + Loc.T("<color=#ffb030>nothing chosen</color>") : "\n" + string.Join(", ", chosen)), Ui.Wrap, GUILayout.ExpandWidth(true));
+					if (GUILayout.Button(Loc.T("Change..."), GUILayout.Width(110))) ChooserPopup.Open(c);
 					GUILayout.EndHorizontal();
+					GUILayout.EndVertical();
 				}
 
 				foreach (RealisticExperiment e in p.Modules.OfType<RealisticExperiment>().Where(e => e.Selected))
 				{
-					string line = "<b>" + e.DisplayTitle + "</b>  <color=#9a9a9a>" + Fmt.Time(e.duration) + ", " + Fmt.Size(e.TotalSize)
-						+ ", " + e.ecRate.ToString("F2") + " EC/s" + (e.TotalResources.Length > 0 ? ", total " + e.TotalResources : "") + (e.isSample ? ", sample" : "")
-						+ (e.crew.Length > 0 ? ", crew: " + e.crew : "") + "</color>";
+					GUILayout.BeginVertical(HighLogic.Skin.box);
+					GUILayout.Label("<b>" + e.DisplayTitle + "</b>", Ui.Wrap);
+					string line = "<color=#c0c0c0>" + Fmt.Time(e.duration) + ", " + Fmt.Size(e.TotalSize)
+						+ ", " + e.ecRate.ToString("F2") + Loc.T(" EC/s") + (e.TotalResources.Length > 0 ? Loc.T(", total ") + e.TotalResources : "") + (e.isSample ? Loc.T(", sample") : "")
+						+ (e.crew.Length > 0 ? Loc.T(", crew: ") + Loc.Terms(e.crew) : "") + "</color>";
 					GUILayout.Label(line, Ui.Wrap);
+					GUILayout.EndVertical();
 				}
 
 				foreach (RealisticDrive d in p.Modules.OfType<RealisticDrive>())
-					GUILayout.Label("<color=#9a9a9a>" + d.title + ": " + (d.Unlimited ? "unlimited" : Fmt.Size(d.Capacity))
-						+ (d.SlotCapacity == int.MaxValue ? "" : ", " + d.SlotCapacity + " slots") + "</color>", Ui.Wrap);
+					GUILayout.Label("<color=#9a9a9a>" + d.title + ": " + (d.Unlimited ? Loc.T("unlimited") : Fmt.Size(d.Capacity))
+						+ (d.SlotCapacity == int.MaxValue ? "" : ", " + d.SlotCapacity + Loc.T(" slots")) + "</color>", Ui.Wrap);
 
 				foreach (RealisticLab l in p.Modules.OfType<RealisticLab>())
-					GUILayout.Label("<color=#9a9a9a>Laboratory: " + Fmt.Rate(l.analysisRate) + ", " + l.ecRate.ToString("F2") + " EC/s"
-						+ (l.requireScientist ? ", needs a scientist" : "") + "</color>", Ui.Wrap);
+					GUILayout.Label(Loc.T("<color=#9a9a9a>Laboratory: ") + Fmt.Rate(l.analysisRate) + ", " + l.ecRate.ToString("F2") + Loc.T(" EC/s")
+						+ (l.requireScientist ? Loc.T(", needs a scientist") : "") + "</color>", Ui.Wrap);
 
-				GUILayout.EndVertical();
 			}
 			GUILayout.EndScrollView();
 

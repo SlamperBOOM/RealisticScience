@@ -32,7 +32,7 @@ namespace RealisticScience
 	{
 		const double CreditChunk = 0.02;     // science points per flush, avoids float dust in R&D
 
-		[KSPField] public string title = "Data storage";
+		[KSPField] public string title = Loc.T("Data storage");
 		[KSPField] public double dataCapacity = 1;  // MB, base value before upgrades
 		[KSPField] public int sampleCapacity = 1;   // slots, base value before upgrades
 
@@ -40,7 +40,7 @@ namespace RealisticScience
 		[KSPField(isPersistant = true)] public bool settingsApplied;
 		[KSPField(isPersistant = true)] public double lastRate;   // MB/s of the link at the last look; the space center has no CommNet
 
-		[KSPField(guiActive = true, guiName = "Storage")] public string info = string.Empty;
+		[KSPField(guiActive = true, guiName = "#RealisticScience_Storage")] public string info = string.Empty;
 
 		// read by BRP (BRP.cfg): the vessel keeps sending flagged files while unloaded
 		public bool bgTransmit;
@@ -56,7 +56,7 @@ namespace RealisticScience
 
 		public class LinkInfo
 		{
-			public string status = "nothing to send";
+			public string status = Loc.T("nothing to send");
 			public double rate;      // MB/s actually available
 			public double queueMB;   // flagged files
 			public double ecRate;    // EC/s while transmitting
@@ -133,7 +133,7 @@ namespace RealisticScience
 		}
 
 		public override string GetInfo() =>
-			$"{title}\nData: {dataCapacity:N2} MB (grows with technology)\nSample slots: {sampleCapacity}";
+			(Loc.Ru ? $"{title}\nДанные: {dataCapacity:N2} МБ (зависит от технологий)\nМест для образцов: {sampleCapacity}" : $"{title}\nData: {dataCapacity:N2} MB (grows with technology)\nSample slots: {sampleCapacity}");
 
 		public override void OnSave(ConfigNode node)
 		{
@@ -182,14 +182,14 @@ namespace RealisticScience
 		}
 
 		[KSPEvent(guiActive = true, guiActiveUncommand = true, guiActiveUnfocused = true, unfocusedRange = 5f,
-			externalToEVAOnly = true, requireFullControl = false, guiName = "Storage window")]
+			externalToEVAOnly = true, requireFullControl = false, guiName = "#RealisticScience_Storagewindow")]
 		public void OpenStorage() => RealisticWindow.Show(RealisticWindow.TabStorage);
 
 		public void Update()
 		{
 			if (!HighLogic.LoadedSceneIsFlight) return;
 			info = (Unlimited ? Fmt.Size(Used) : $"{Fmt.Size(Used)} / {Fmt.Size(Capacity)}")
-				+ (SlotCapacity == int.MaxValue ? $", {samples.Count} samples" : $", {samples.Count}/{SlotCapacity} samples");
+				+ (SlotCapacity == int.MaxValue ? (Loc.Ru ? $", образцов: {samples.Count}" : $", {samples.Count} samples") : (Loc.Ru ? $", образцов: {samples.Count}/{SlotCapacity}" : $", {samples.Count}/{SlotCapacity} samples"));
 		}
 
 		double lastTickUT;
@@ -218,15 +218,15 @@ namespace RealisticScience
 			link.ecRate = ec;
 			bgTransmit = connected && queue.Count > 0;
 			bgEc = bgTransmit ? ec : 0;
-			string noLink = hasAntenna ? "no link to the DSN" : "no working antenna";
-			if (queue.Count == 0) { link.status = connected ? "ready, nothing flagged to send" : noLink; return; }
+			string noLink = hasAntenna ? Loc.T("no link to the DSN") : Loc.T("no working antenna");
+			if (queue.Count == 0) { link.status = connected ? Loc.T("ready, nothing flagged to send") : noLink; return; }
 			if (!connected) { link.status = noLink; return; }
 
 			double needEC = ec * dt;
 			double got = needEC > 0 ? part.RequestResource(PartResourceLibrary.ElectricityHashcode, needEC) : 0;
 			double frac = needEC > 0 ? got / needEC : 1;
 			link.rate = rate * frac;
-			link.status = frac > 0 ? "transmitting" : "no electric charge";
+			link.status = frac > 0 ? Loc.T("transmitting") : Loc.T("no electric charge");
 			double budget = rate * dt * frac;
 			if (budget <= 0) return;
 
@@ -273,7 +273,7 @@ namespace RealisticScience
 			}
 			announcedAt[subjectID] = Time.realtimeSinceStartup;
 			announcedGain.Remove(subjectID);
-			RealisticExperiment.Msg($"Science received: {title} (+{sum:F1})");
+			RealisticExperiment.Msg((Loc.Ru ? $"Получены научные данные: {title} (+{sum:F1})" : $"Science received: {title} (+{sum:F1})"));
 		}
 
 		public static void Add(string subjectID, double science, ProtoVessel source, string title, bool flush, double chunk)

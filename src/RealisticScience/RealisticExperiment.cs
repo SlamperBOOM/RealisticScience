@@ -45,8 +45,8 @@ namespace RealisticScience
 		[KSPField(isPersistant = true)] public double pendingData;              // MB produced, not yet on a drive; also the BRP inventory
 		[KSPField(isPersistant = true)] public bool subjectDone;                // running, but nothing left to collect here; for the vessel list (stale while unloaded)
 
-		[KSPField(guiActive = true, guiName = "Experiment")] public string status = string.Empty;
-		[KSPField(guiActive = true, guiName = "Supplies")] public string supplyText = string.Empty;
+		[KSPField(guiActive = true, guiName = "#RealisticScience_Experiment")] public string status = string.Empty;
+		[KSPField(guiActive = true, guiName = "#RealisticScience_Supplies")] public string supplyText = string.Empty;
 
 		// read by BRP (BRP.cfg)
 		[KSPField(isPersistant = true)] public bool bgActive;  // keep running while unloaded; saved: BackgroundWork reads it from the vessel's save
@@ -56,6 +56,7 @@ namespace RealisticScience
 
 		// state for the UI
 		public double Collected;        // 0..1 of the current subject (credited + on board)
+		internal bool Collecting { get; private set; }
 		public double Eta = double.NaN; // seconds until the subject is complete
 		public string SubjectTitle = string.Empty;
 		public bool Active => running;
@@ -88,15 +89,15 @@ namespace RealisticScience
 		public Plan Evaluate()
 		{
 			var plan = new Plan();
-			if (Exp == null) { plan.blockers.Add("unknown experiment definition"); return plan; }
+			if (Exp == null) { plan.blockers.Add(Loc.T("unknown experiment definition")); return plan; }
 
 			bool sitOk = SituationOk(out ExperimentSituations sit, out string biome, out string displayBiome, out string _);
 			if (!sitOk)
 			{
 				string rules = Fmt.Situations(Exp.situationMask, Exp.biomeMask)
-					+ (bodyAllowed.Length > 0 ? "; only " + bodyAllowed : "")
-					+ (bodyNotAllowed.Length > 0 ? "; not " + bodyNotAllowed : "");
-				plan.blockers.Add("not possible here (" + sit + ", " + Ve.mainBody.bodyDisplayName.Replace("^N", "") + "); works in: " + rules);
+					+ (bodyAllowed.Length > 0 ? Loc.T("; only ") + Loc.Terms(bodyAllowed) : "")
+					+ (bodyNotAllowed.Length > 0 ? Loc.T("; not ") + Loc.Terms(bodyNotAllowed) : "");
+				plan.blockers.Add(Loc.T("not possible here (") + Loc.Term(sit.ToString()) + ", " + Ve.mainBody.bodyDisplayName.Replace("^N", "") + Loc.T("); works in: ") + rules);
 			}
 			else
 			{
@@ -111,14 +112,14 @@ namespace RealisticScience
 				bool room = eva || isSample
 					? RealisticDrive.On(Ve).Any(d => d.CanTake(subject.id, true))
 					: RealisticDrive.On(Ve).Sum(d => Math.Max(d.FreeData, 0)) > 0;
-				if (!plan.complete && !room) plan.blockers.Add("no free storage on board");
+				if (!plan.complete && !room) plan.blockers.Add(Loc.T("no free storage on board"));
 			}
 
 			plan.blockers.AddRange(Unmet());
-			if (NeedsShadow && !InShadow()) plan.blockers.Add("has to be in the shadow of a body");
-			if (resetRequired) plan.blockers.Add("supplies used up, needs a reset by " + crewReset + " (or a working laboratory)");
+			if (NeedsShadow && !InShadow()) plan.blockers.Add(Loc.T("has to be in the shadow of a body"));
+			if (resetRequired) plan.blockers.Add(Loc.T("supplies used up, needs a reset by ") + Loc.Terms(crewReset) + Loc.T(" (or a working laboratory)"));
 			double left = resetUntil - Planetarium.GetUniversalTime();
-			if (left > 0) plan.blockers.Add("recovering after a reset, " + Fmt.Time(left) + " left");
+			if (left > 0) plan.blockers.Add(Loc.T("recovering after a reset, ") + Fmt.Time(left) + Loc.T(" left"));
 			return plan;
 		}
 
@@ -225,42 +226,42 @@ namespace RealisticScience
 			var rows = new List<KeyValuePair<string, string>>();
 			void add(string k, string v) { if (!string.IsNullOrEmpty(v)) rows.Add(new KeyValuePair<string, string>(k, v)); }
 			if (Exp == null) return rows;
-			add("Science value", $"{Exp.baseValue:F0} (x situation multiplier)");
-			add("Data size", Fmt.Size(TotalSize) + (isSample ? " (sample, needs a laboratory)" : ""));
-			add("Duration", Fmt.Time(duration));
-			add("Supplies", UsesSupply ? $"{supplyCapacity:0.##} subjects, then a reset by {crewReset}" + (resetTime > 0 ? " (" + Fmt.Time(resetTime) + " to recover)" : "") : "");
-			add("Electric charge", $"{ecRate:F3}/s" + (resources.Length > 0 ? " + " + resources : ""));
-			add("Resources in total", TotalResources);
-			add("Situations", Fmt.Situations(Exp.situationMask, Exp.biomeMask) + (Exp.biomeMask != 0 ? "   (* = per biome)" : ""));
-			add("Crew", crew.Length == 0 ? "" : crew.Equals("True", StringComparison.OrdinalIgnoreCase) ? "any crew on board" : crew.Replace(":", " level "));
-			add("Requires", requires.Replace(",", ", "));
-			add("Body", (bodyAllowed.Length > 0 ? "only " + bodyAllowed : "") + (bodyNotAllowed.Length > 0 ? " not " + bodyNotAllowed : ""));
-			add("Part mass / cost", setupMass > 0 || setupCost > 0 ? $"+{setupMass * 1000:F0} kg / +{setupCost:F0}" : "");
+			add(Loc.T("Science value"), (Loc.Ru ? $"{Exp.baseValue:F0} (× множитель условий)" : $"{Exp.baseValue:F0} (x situation multiplier)"));
+			add(Loc.T("Data size"), Fmt.Size(TotalSize) + (isSample ? Loc.T(" (sample, needs a laboratory)") : ""));
+			add(Loc.T("Duration"), Fmt.Time(duration));
+			add(Loc.T("Supplies"), UsesSupply ? (Loc.Ru ? $"{supplyCapacity:0.##} циклов, затем перезарядка: {Loc.Terms(crewReset)}" : $"{supplyCapacity:0.##} subjects, then a reset by {Loc.Terms(crewReset)}") + (resetTime > 0 ? " (" + Fmt.Time(resetTime) + Loc.T(" to recover)") : "") : "");
+			add(Loc.T("Electric charge"), (Loc.Ru ? $"{ecRate:F3}/с" : $"{ecRate:F3}/s") + (resources.Length > 0 ? " + " + resources : ""));
+			add(Loc.T("Resources in total"), TotalResources);
+			add(Loc.T("Situations"), Fmt.Situations(Exp.situationMask, Exp.biomeMask) + (Exp.biomeMask != 0 ? Loc.T("   (* = per biome)") : ""));
+			add(Loc.T("Crew"), crew.Length == 0 ? "" : crew.Equals("True", StringComparison.OrdinalIgnoreCase) ? Loc.T("any crew on board") : Loc.Terms(crew));
+			add(Loc.T("Requires"), Loc.Terms(requires));
+			add(Loc.T("Body"), (bodyAllowed.Length > 0 ? Loc.T("only ") + Loc.Terms(bodyAllowed) : "") + (bodyNotAllowed.Length > 0 ? Loc.T(" not ") + Loc.Terms(bodyNotAllowed) : ""));
+			add(Loc.T("Part mass / cost"), setupMass > 0 || setupCost > 0 ? (Loc.Ru ? $"+{setupMass * 1000:F0} кг / +{setupCost:F0}" : $"+{setupMass * 1000:F0} kg / +{setupCost:F0}") : "");
 			return rows;
 		}
 
 		public override string GetInfo()
 		{
-			string s = $"{Title}\nDuration: {KSPUtil.PrintDateDelta((int)duration, true, true)}\nElectric charge: {ecRate:F2}/s";
-			if (TotalResources.Length > 0) s += "\nResources in total: " + TotalResources;
-			if (dataSize > 0) s += $"\nData: {dataSize:N1} MB";
-			if (isSample) s += "\nSample: must be analysed in a laboratory";
-			if (crew.Length > 0) s += "\nCrew: " + crew;
-			if (UsesSupply) s += $"\nSupplies: {supplyCapacity:0.##} subjects, then a reset by {crewReset}";
-			if (requires.Length > 0) s += "\nRequires: " + requires;
+			string s = (Loc.Ru ? $"{Title}\nДлительность: {KSPUtil.PrintDateDelta((int)duration, true, true)}\nЭлектричество: {ecRate:F2}/с" : $"{Title}\nDuration: {KSPUtil.PrintDateDelta((int)duration, true, true)}\nElectric charge: {ecRate:F2}/s");
+			if (TotalResources.Length > 0) s += Loc.T("\nResources in total: ") + TotalResources;
+			if (dataSize > 0) s += (Loc.Ru ? $"\nДанные: {dataSize:N1} МБ" : $"\nData: {dataSize:N1} MB");
+			if (isSample) s += Loc.T("\nSample: must be analysed in a laboratory");
+			if (crew.Length > 0) s += Loc.T("\nCrew: ") + Loc.Terms(crew);
+			if (UsesSupply) s += (Loc.Ru ? $"\nМатериалы: {supplyCapacity:0.##} циклов, затем перезарядка: {Loc.Terms(crewReset)}" : $"\nSupplies: {supplyCapacity:0.##} subjects, then a reset by {Loc.Terms(crewReset)}");
+			if (requires.Length > 0) s += Loc.T("\nRequires: ") + Loc.Terms(requires);
 			return s;
 		}
 
 		[KSPEvent(guiActive = true, guiActiveUncommand = true, guiActiveUnfocused = true, unfocusedRange = 5f,
-			externalToEVAOnly = true, requireFullControl = false, guiName = "Experiment", active = true)]
+			externalToEVAOnly = true, requireFullControl = false, guiName = "#RealisticScience_Experiment", active = true)]
 		public void ToggleEvent() => running = !running;
 
 		[KSPEvent(guiActive = true, guiActiveUncommand = true, guiActiveUnfocused = true, unfocusedRange = 5f,
-			externalToEVAOnly = true, requireFullControl = false, guiName = "Info", active = true)]
+			externalToEVAOnly = true, requireFullControl = false, guiName = "#RealisticScience_Info", active = true)]
 		public void InfoEvent() => RealisticWindow.Show(RealisticWindow.TabExperiments);
 
 		[KSPEvent(guiActive = true, guiActiveUncommand = true, guiActiveUnfocused = true, unfocusedRange = 5f,
-			externalToEVAOnly = true, requireFullControl = false, guiName = "Reset", active = false)]
+			externalToEVAOnly = true, requireFullControl = false, guiName = "#RealisticScience_Reset", active = false)]
 		public void ResetEvent() => TryReset();
 
 		/// <summary>refills the supplies; needs the crew member asked for or a working laboratory (as with the stock labs)</summary>
@@ -270,7 +271,7 @@ namespace RealisticScience
 			bool byEva = eva != null && eva != Ve && eva.isEVA && CrewOk(crewReset, eva, out string _);
 			if (!byEva && !CrewOk(crewReset, out string issue) && !RealisticLab.AnyOperational(Ve))
 			{
-				Msg(Title + ": " + issue + " or a working laboratory needed to reset");
+				Msg(Title + ": " + issue + Loc.T(" or a working laboratory needed to reset"));
 				return false;
 			}
 			Flush();
@@ -279,14 +280,14 @@ namespace RealisticScience
 			subjectID = string.Empty;
 			currentKey = string.Empty;
 			resetUntil = Planetarium.GetUniversalTime() + resetTime;
-			Msg(Title + ": reset" + (resetTime > 0 ? ", recovering for " + Fmt.Time(resetTime) : ""));
+			Msg(Title + Loc.T(": reset") + (resetTime > 0 ? Loc.T(", recovering for ") + Fmt.Time(resetTime) : ""));
 			return true;
 		}
 
-		[KSPAction("Start experiment")]
+		[KSPAction("#RealisticScience_Startexperiment")]
 		public void StartAction(KSPActionParam param) => running = true;
 
-		[KSPAction("Stop experiment")]
+		[KSPAction("#RealisticScience_Stopexperiment")]
 		public void StopAction(KSPActionParam param) => running = false;
 
 		float nextLabelUpdate;
@@ -320,12 +321,12 @@ namespace RealisticScience
 			Events["ToggleEvent"].active = selected;
 			Events["InfoEvent"].active = selected;
 			Events["ResetEvent"].active = selected && resetRequired;
-			Events["ResetEvent"].guiName = "Reset: " + Title;
+			Events["ResetEvent"].guiName = Loc.T("Reset: ") + Title;
 			if (!selected || Time.realtimeSinceStartup < nextLabelUpdate) return;
 			nextLabelUpdate = Time.realtimeSinceStartup + 0.5f;
 
-			Events["ToggleEvent"].guiName = $"{(running ? "Stop" : "Start")}: <b>{Title}</b> [{status}]";
-			Events["InfoEvent"].guiName = "Info: " + Title + (running && !double.IsNaN(Eta) ? " (" + Fmt.Time(Eta) + ")" : "");
+			Events["ToggleEvent"].guiName = $"{(running ? Loc.T("Stop") : Loc.T("Start"))}: <b>{Title}</b> [{status}]";
+			Events["InfoEvent"].guiName = Loc.T("Info: ") + Title + (running && !double.IsNaN(Eta) ? " (" + Fmt.Time(Eta) + ")" : "");
 		}
 
 		double lastPending, lastTickUT;
@@ -375,6 +376,7 @@ namespace RealisticScience
 
 		public void FixedUpdate()
 		{
+			Collecting = false;
 			if (!HighLogic.LoadedSceneIsFlight || ResearchAndDevelopment.Instance == null || Exp == null) return;
 			double tick = Tick(ref lastTickUT);
 
@@ -389,12 +391,12 @@ namespace RealisticScience
 			if (!Selected) return;
 
 			Flush(); // e.g. data produced by BRP while unloaded
-			if (UsesSupply) supplyText = Fmt.Supply(supply, supplyCapacity) + " left";
+			if (UsesSupply) supplyText = Fmt.Supply(supply, supplyCapacity) + Loc.T(" left");
 			if (UsesSupply && supply >= 0 && supply <= 1e-9 && pendingData <= 0) resetRequired = true;
 
 			if (!running)
 			{
-				status = "stopped";
+				status = Loc.T("stopped");
 				// the progress of a stopped experiment is shown too (what the archive already holds counts)
 				if (Time.realtimeSinceStartup >= nextProgress)
 				{
@@ -406,11 +408,11 @@ namespace RealisticScience
 				return;
 			}
 			double nowUT = Planetarium.GetUniversalTime();
-			if (nowUT < resetUntil) { status = "recovering, " + Fmt.Time(resetUntil - nowUT) + " left"; Eta = double.NaN; return; }
+			if (nowUT < resetUntil) { status = Loc.T("recovering, ") + Fmt.Time(resetUntil - nowUT) + Loc.T(" left"); Eta = double.NaN; return; }
 
 			if (!SituationOk(out ExperimentSituations sit, out string biome, out string displayBiome, out string key))
 			{
-				status = "not available here";
+				status = Loc.T("not available here");
 				ClearProgress();
 				bgActive = BackgroundPossible(Unmet(out bool staticHere), staticHere, false);
 				return;
@@ -422,19 +424,19 @@ namespace RealisticScience
 				subjectID = ResearchAndDevelopment.GetExperimentSubject(Exp, sit, Ve.mainBody, biome, displayBiome).id;
 			}
 			ScienceSubject subject = ResearchAndDevelopment.GetSubjectByID(subjectID);
-			if (subject == null) { status = "no subject"; return; }
+			if (subject == null) { status = Loc.T("no subject"); return; }
 			double remaining = Progress(subject);
 
 			List<string> unmet = Unmet(out bool staticOk);
 			bool bgPossible = BackgroundPossible(unmet, staticOk, true);
-			if (unmet.Count > 0) { status = "blocked: " + unmet[0]; bgActive = bgPossible; return; }
+			if (unmet.Count > 0) { status = Loc.T("blocked: ") + unmet[0]; bgActive = bgPossible; return; }
 			bool needsShadow = NeedsShadow;
 
-			if (resetRequired) { status = "supplies used up, reset required (" + crewReset + ")"; Eta = double.NaN; return; }
+			if (resetRequired) { status = Loc.T("supplies used up, reset required (") + Loc.Terms(crewReset) + ")"; Eta = double.NaN; return; }
 			if (remaining <= 1e-9)
 			{
 				Eta = 0;
-				status = "subject complete";
+				status = Loc.T("subject complete");
 				subjectDone = true;
 				bgActive = bgPossible && PathVaries(); // another subject along the path may be left
 				if (unlockResourceSurvey && ResourceMap.Instance != null) ResourceMap.Instance.UnlockPlanet(Ve.mainBody.flightGlobalsIndex);
@@ -444,19 +446,20 @@ namespace RealisticScience
 			double room = Room(pendingData);
 			double supplyMB = UsesSupply ? supply * TotalSize - pendingData : double.PositiveInfinity;
 			dataCap = Math.Min(Math.Min(remaining, room), supplyMB);
-			if (dataCap <= 0) { status = supplyMB <= 0 ? "supplies used up" : "no storage space"; return; }
+			if (dataCap <= 0) { status = supplyMB <= 0 ? Loc.T("supplies used up") : Loc.T("no storage space"); return; }
 
 			bgActive = bgPossible;
-			if (needsShadow && !InShadow()) { status = "waiting for shadow"; return; }
+			if (needsShadow && !InShadow()) { status = Loc.T("waiting for shadow"); return; }
 
 			double dt = tick;
 			double frac = Consume(dt);
-			if (frac <= 1e-9) { status = "missing resources"; return; }
+			if (frac <= 1e-9) { status = Loc.T("missing resources"); return; }
 
+			Collecting = true;
 			pendingData += Math.Min(dataRate * dt * frac, dataCap);
 			Flush();
 			lastPending = pendingData;
-			status = $"{Collected:P0}, {Fmt.Time(Eta)} left" + (UsesSupply ? $", supplies {Fmt.Supply(supply, supplyCapacity)}" : "");
+			status = (Loc.Ru ? $"{Collected:P0}, осталось {Fmt.Time(Eta)}" : $"{Collected:P0}, {Fmt.Time(Eta)} left") + (UsesSupply ? (Loc.Ru ? $", материалы: {Fmt.Supply(supply, supplyCapacity)}" : $", supplies {Fmt.Supply(supply, supplyCapacity)}") : "");
 		}
 
 		/// <summary>MB still to collect for the subject: whole size minus what is credited in R&amp;D and what sits on this vessel.</summary>
@@ -626,12 +629,12 @@ namespace RealisticScience
 				// flag requirements (no value)
 				if (name == "Greenhouse")
 				{
-					if (!HasGreenhouse()) { unmet.Add("a greenhouse on board"); staticOk = false; }
+					if (!HasGreenhouse()) { unmet.Add(Loc.T("a greenhouse on board")); staticOk = false; }
 					continue;
 				}
 				if (name == "Sunlight")
 				{
-					if (InShadow()) unmet.Add("sunlight");
+					if (InShadow()) unmet.Add(Loc.T("sunlight"));
 					continue;
 				}
 				if (name == "Shadow") continue; // handled in FixedUpdate, see NeedsShadow
@@ -655,7 +658,7 @@ namespace RealisticScience
 					// unknown keys are ignored (met)
 				}
 				if (ok) continue;
-				unmet.Add(token.Trim());
+				unmet.Add(Loc.Terms(token.Trim()));
 				if (!name.StartsWith("Altitude") && !name.EndsWith("LevelMin")) staticOk = false;
 			}
 			return unmet;
@@ -706,7 +709,7 @@ namespace RealisticScience
 
 		static bool CrewOk(string spec, Vessel on, out string issue)
 		{
-			issue = "crew " + spec;
+			issue = Loc.T("crew ") + Loc.Terms(spec);
 			string[] p = spec.Split(':');
 			string trait = p[0].Trim();
 			int level = p.Length > 1 && int.TryParse(p[1], out int l) ? l : 0;

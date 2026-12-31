@@ -18,7 +18,7 @@ namespace RealisticScience
 		[KSPField(isPersistant = true)] public bool running;
 		[KSPField(isPersistant = true)] public double pendingWork; // MB not yet applied; also the BRP inventory
 
-		[KSPField(guiActive = true, guiName = "Laboratory")] public string status = "idle";
+		[KSPField(guiActive = true, guiName = "#RealisticScience_Laboratory")] public string status = Loc.T("idle");
 
 		/// <summary>read by BRP: MB left to analyse on the vessel (inventory cap) and whether the lab works unloaded</summary>
 		public double workCap;
@@ -45,6 +45,7 @@ namespace RealisticScience
 
 		/// <summary>working right now: switched on, powered, staffed</summary>
 		public bool Operational { get; private set; }
+		internal double CurrentRate { get; private set; }
 		public string Status => status;
 
 		public static bool AnyOperational(Vessel v) =>
@@ -67,21 +68,21 @@ namespace RealisticScience
 		}
 
 		public override string GetInfo() =>
-			$"Analysis rate: {analysisRate * 1000:F1} kB/s\nElectric charge: {ecRate:F2}/s" +
-			(requireScientist ? "\nRequires a Scientist" : string.Empty);
+			(Loc.Ru ? $"Скорость анализа: {analysisRate * 1000:F1} кБ/с\nЭлектричество: {ecRate:F2}/с" : $"Analysis rate: {analysisRate * 1000:F1} kB/s\nElectric charge: {ecRate:F2}/s") +
+			(requireScientist ? Loc.T("\nRequires a Scientist") : string.Empty);
 
 		[KSPEvent(guiActive = true, guiActiveUncommand = true, guiActiveUnfocused = true, unfocusedRange = 5f,
-			externalToEVAOnly = true, requireFullControl = false, guiName = "Toggle laboratory")]
+			externalToEVAOnly = true, requireFullControl = false, guiName = "#RealisticScience_Togglelaboratory")]
 		public void ToggleLab()
 		{
 			running = !running;
 		}
 
 		[KSPEvent(guiActive = true, guiActiveUncommand = true, guiActiveUnfocused = true, unfocusedRange = 5f,
-			externalToEVAOnly = true, requireFullControl = false, guiName = "Laboratory window")]
+			externalToEVAOnly = true, requireFullControl = false, guiName = "#RealisticScience_Laboratorywindow")]
 		public void OpenLaboratory() => RealisticWindow.Show(RealisticWindow.TabLaboratory);
 
-		[KSPAction("Toggle laboratory")]
+		[KSPAction("#RealisticScience_Togglelaboratory")]
 		public void ToggleAction(KSPActionParam param) => ToggleLab();
 
 		double lastPending, lastTickUT;
@@ -102,11 +103,12 @@ namespace RealisticScience
 			workCap = RemainingWork();
 
 			Operational = false;
+			CurrentRate = 0;
 			bool staffed = !requireScientist || HasScientist();
 			bool ready = running;
-			if (!running) status = "switched off" + (staffed ? "" : ", no scientist in this part");
-			if (ready && !staffed) { status = "no scientist in this part"; ready = false; }
-			if (ready && workCap <= 0 && pendingWork <= 0) { status = "no samples to analyse"; ready = false; Operational = HasPower(); }
+			if (!running) status = Loc.T("switched off") + (staffed ? "" : Loc.T(", no scientist in this part"));
+			if (ready && !staffed) { status = Loc.T("no scientist in this part"); ready = false; }
+			if (ready && workCap <= 0 && pendingWork <= 0) { status = Loc.T("no samples to analyse"); ready = false; Operational = HasPower(); }
 
 			if (ready)
 			{
@@ -114,8 +116,14 @@ namespace RealisticScience
 				double need = ecRate * dt;
 				double got = need > 0 ? part.RequestResource(PartResourceLibrary.ElectricityHashcode, need) : 0;
 				double frac = need > 0 ? got / need : 1;
-				if (frac <= 1e-9) status = "no electric charge";
-				else { pendingWork += EffectiveRate * dt * frac; status = "analysing"; Operational = true; }
+				if (frac <= 1e-9) status = Loc.T("no electric charge");
+				else
+				{
+					CurrentRate = EffectiveRate * frac;
+					pendingWork += CurrentRate * dt;
+					status = Loc.T("analysing");
+					Operational = true;
+				}
 			}
 
 			if (pendingWork > 0) pendingWork = Math.Min(Apply(pendingWork), Math.Max(workCap, 0));
@@ -153,7 +161,7 @@ namespace RealisticScience
 						stored = target.AddFile(s.subject, s.title, take, science);
 						if (stored > 0) break;
 					}
-					if (stored <= 0) { status = "no storage for results"; return work; }
+					if (stored <= 0) { CurrentRate = 0; status = Loc.T("no storage for results"); return work; }
 
 					s.size -= stored;
 					s.science -= science * (stored / take);
@@ -163,7 +171,7 @@ namespace RealisticScience
 						d.samples.Remove(s);
 						// the sample also runs dry whenever the lab is faster than the data coming in: not "complete" then
 						if (!vessel.FindPartModulesImplementing<RealisticExperiment>().Any(e => e.WorksOn(s.subject)))
-							RealisticExperiment.Msg("Analysis complete: " + s.title);
+							RealisticExperiment.Msg(Loc.T("Analysis complete: ") + s.title);
 					}
 				}
 			}

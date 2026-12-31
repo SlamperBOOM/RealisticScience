@@ -125,10 +125,10 @@ namespace RealisticScience
 				src.samples.Clear();
 			}
 
-			string what = (files > 0 ? files + " file(s), " + Fmt.Size(mb) : "") + (files > 0 && samples > 0 ? " and " : "")
-				+ (samples > 0 ? samples + " sample(s)" : "");
+			string what = (files > 0 ? files + Loc.T(" file(s), ") + Fmt.Size(mb) : "") + (files > 0 && samples > 0 ? Loc.T(" and ") : "")
+				+ (samples > 0 ? samples + Loc.T(" sample(s)") : "");
 			Debug.Log($"[RealisticScience] {from.vesselName}: {what} moved to {to.vesselName}");
-			RealisticExperiment.Msg($"{from.vesselName}: {what} moved to the storage of {to.vesselName}");
+			RealisticExperiment.Msg((Loc.Ru ? $"{from.vesselName}: {what} перенесено в хранилище корабля {to.vesselName}" : $"{from.vesselName}: {what} moved to the storage of {to.vesselName}"));
 		}
 	}
 }
