@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.2.0]
+
+### Added
+
+- English and Russian localization for the interface and science content.
+
+### Changed
+
+- Redesigned the flight and editor windows with clearer section headings, separators between entries, and wrapping for long names.
+- Added optional grouping by celestial body in the vessel list.
+
+## [0.1.0]
+
 ### Added
 
 - Timed experiments with progress shared across missions.
