@@ -1,5 +1,7 @@
 # RealisticScience
 
+[![Available on CKAN](https://img.shields.io/badge/CKAN-available-brightgreen)](https://github.com/KSP-CKAN/CKAN-meta/tree/master/RealisticScience)
+
 My goal with RealisticScience is to make science in **Kerbal Space Program** work as much like [Kerbalism](https://github.com/Kerbalism/Kerbalism)'s science system as possible, without requiring Kerbalism itself.
 
 Experiments take time. A probe needs power to keep collecting data, space to store it and a connection home to transmit it. If you leave a biome before a survey is complete, another mission can pick up where you left off. The science you earn counts toward the stock R&D archive.
@@ -14,13 +16,20 @@ That's why I built RealisticScience as a standalone mod. It uses BRP to handle r
 
 ## Installation
 
-**KSP 1.12+** (minimum 1.12.0). Back up your save before installing.
+**KSP 1.12+** (minimum 1.12.0). Back up your save before installing. RealisticScience is incompatible with Kerbalism.
 
-1. Install [ModuleManager](https://github.com/sarbian/ModuleManager) to apply the part patches.
-2. Install [BackgroundResourceProcessing](https://github.com/Phantomical/BackgroundResourceProcessing) (BRP) for experiments on unloaded vessels. Without it, those experiments pause when you switch away and the vessel unloads.
-3. Copy the built `GameData/RealisticScience` folder into your game's `GameData`. Check that `RealisticScience/Plugins` contains both `RealisticScience.dll` and `RealisticScienceBRP.dll`.
+### CKAN
 
-The source tree excludes compiled plugins. If you cloned this repository or downloaded a source archive, build the plugins first.
+Refresh the [CKAN](https://github.com/KSP-CKAN/CKAN/releases/latest) catalog and search for `RealisticScience`. Select the mod and apply the changes. CKAN installs ModuleManager and Harmony 2 automatically.
+
+Keep **BackgroundResourceProcessing** selected in the recommended mods if you want experiments to continue on unloaded vessels. Without it, experiments pause when the vessel unloads.
+
+### Manual installation
+
+1. Install [ModuleManager](https://github.com/sarbian/ModuleManager) for part patches and [Harmony 2 for KSP](https://github.com/KSPModdingLibs/HarmonyKSP/releases/latest) for integration with stock science.
+2. Optionally install [BackgroundResourceProcessing](https://github.com/Phantomical/BackgroundResourceProcessing/releases/latest) for experiments on unloaded vessels.
+3. Download the `RealisticScience-<version>.zip` asset from the [latest release](https://github.com/SlamperBOOM/RealisticScience/releases/latest). The source archives do not include the compiled plugins.
+4. Copy the `RealisticScience` folder from the archive's `GameData` into your game's `GameData`. Verify that `GameData/RealisticScience/Plugins` contains both `RealisticScience.dll` and `RealisticScienceBRP.dll`.
 
 ## Your first experiment
 
@@ -33,7 +42,7 @@ See [Settings.cfg](GameData/RealisticScience/Settings.cfg) for tuning options.
 
 ## Build from source
 
-Building both plugins requires the .NET SDK and a local KSP installation with BackgroundResourceProcessing installed. BRP is optional when playing.
+Building both plugins requires the .NET SDK and a local KSP installation with Harmony 2 and BackgroundResourceProcessing installed. BRP is optional when playing.
 
 Run the following command from the repository root in PowerShell, adjusting the game path.
 
